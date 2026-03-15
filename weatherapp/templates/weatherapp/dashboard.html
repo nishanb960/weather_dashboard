@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Multi-City Weather Dashboard</title>
+    <style>
+        /* All your existing CSS styles here */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin: 30px 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .search-box {
+            background: white;
+            border-radius: 50px;
+            padding: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .city-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .city-input {
+            width: 100%;
+            padding: 15px 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .city-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #38a169;
+        }
+        
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+        
+        .helper-text {
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+            padding-left: 25px;
+        }
+        
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .weather-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .weather-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .card-header h2 {
+            color: #333;
+            font-size: 1.8em;
+        }
+        
+        .country {
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+        
+        .temperature {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .weather-icon {
+            text-align: center;
+            font-size: 4em;
+            margin: 10px 0;
+        }
+        
+        .condition {
+            text-align: center;
+            font-size: 1.3em;
+            color: #555;
+            margin-bottom: 20px;
+            text-transform: capitalize;
+        }
+        
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .detail-item {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .detail-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .error-card {
+            background: #fff5f5;
+            border: 2px solid #fcc;
+        }
+        
+        .error-card h2 {
+            color: #c00;
+        }
+        
+        .error-message {
+            color: #c00;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .no-results {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            padding: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: white;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Multi-City Weather Dashboard</h1>
+        
+        <div class="search-box">
+            <form method="GET" id="weather-form">
+                <div id="city-inputs" class="city-inputs">
+                    <input type="text" 
+                           name="city_1" 
+                           class="city-input" 
+                           placeholder="Enter city 1 (e.g., London)" 
+                           value="{{ request.GET.city_1 }}"
+                           required>
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" class="btn btn-success" onclick="addCityInput()">
+                        ➕ Add City
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="removeCityInput()">
+                        ➖ Remove City
+                    </button>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">
+                        🌤️ Get Weather
+                    </button>
+                    <button type="reset" class="btn btn-secondary" onclick="resetToSingle()">
+                        🔄 Reset
+                    </button>
+                </div>
+            </form>
+            <div class="helper-text">
+                💡 Add up to 5 cities to compare weather
+            </div>
+        </div>
+        
+        {% if weather_data %}
+            <div class="weather-grid">
+                {% for weather in weather_data %}
+                    {% if weather.error %}
+                        <div class="weather-card error-card">
+                            <div class="card-header">
+                                <h2>{{ weather.city }}</h2>
+                            </div>
+                            <div class="error-message">
+                                ❌ {{ weather.error }}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="weather-card">
+                            <div class="card-header">
+                                <h2>{{ weather.city }}</h2>
+                                <span class="country">{{ weather.country }}</span>
+                            </div>
+                            
+                            <div class="weather-icon">
+                                {% if weather.icon %}
+                                    <img src="http://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" 
+                                         alt="{{ weather.description }}">
+                                {% endif %}
+                            </div>
+                            
+                            <div class="temperature">
+                                {{ weather.temp }}°C
+                            </div>
+                            
+                            <div class="condition">
+                                {{ weather.description }}
+                            </div>
+                            
+                            <div class="details">
+                                <div class="detail-item">
+                                    <div class="detail-label">Feels Like</div>
+                                    <div class="detail-value">{{ weather.feels_like }}°C</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Humidity</div>
+                                    <div class="detail-value">{{ weather.humidity }}%</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Wind</div>
+                                    <div class="detail-value">{{ weather.wind_speed }} m/s</div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% else %}
+            {% if request.GET %}
+                <div class="no-results">
+                    No cities found. Please check the city names and try again.
+                </div>
+            {% endif %}
+        {% endif %}
+        
+        <div class="footer">
+            ⚡ Data provided by OpenWeatherMap
+        </div>
+    </div>
+
+    <script>
+        // Counter to keep track of how many city inputs we have
+        let cityCount = 1;
+        const MAX_CITIES = 5;
+        
+        function addCityInput() {
+            if (cityCount < MAX_CITIES) {
+                cityCount++;
+                
+                const container = document.getElementById('city-inputs');
+                const newInput = document.createElement('input');
+                
+                // Set attributes for the new input
+                newInput.type = 'text';
+                newInput.name = `city_${cityCount}`;
+                newInput.id = `city_${cityCount}`;
+                newInput.placeholder = `Enter city ${cityCount} (e.g., Tokyo)`;
+                newInput.className = 'city-input';
+                
+                // Add some animation
+                newInput.style.animation = 'fadeIn 0.3s';
+                
+                // Append to container
+                container.appendChild(newInput);
+                
+                // Focus on the new input
+                newInput.focus();
+            } else {
+                alert(`You can only compare up to ${MAX_CITIES} cities at a time!`);
+            }
+        }
+        
+        function removeCityInput() {
+            if (cityCount > 1) {
+                const container = document.getElementById('city-inputs');
+                const lastInput = container.lastChild;
+                
+                // Add fade out animation
+                lastInput.style.animation = 'fadeIn 0.3s reverse';
+                
+                // Remove after animation
+                setTimeout(() => {
+                    container.removeChild(lastInput);
+                    cityCount--;
+                }, 200);
+            }
+        }
+        
+        function resetToSingle() {
+            const container = document.getElementById('city-inputs');
+            const inputs = container.getElementsByClassName('city-input');
+            
+            // Remove all inputs except the first one
+            while (inputs.length > 1) {
+                container.removeChild(inputs[inputs.length - 1]);
+            }
+            
+            // Reset city count
+            cityCount = 1;
+            
+            // Clear the first input
+            if (inputs[0]) {
+                inputs[0].value = '';
+            }
+        }
+        
+        // Add keyboard support (Enter to submit, but not in the middle of typing)
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && event.target.classList.contains('city-input')) {
+                event.preventDefault(); // Prevent form submission on Enter in input
+                document.getElementById('weather-form').submit();
+            }
+        });
+        
+        // Initialize from URL parameters if they exist
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            // Count how many city parameters exist
+            let paramCount = 0;
+            for (let i = 1; i <= MAX_CITIES; i++) {
+                if (urlParams.has(`city_${i}`)) {
+                    paramCount++;
+                }
+            }
+            
+            // Add inputs for existing parameters
+            if (paramCount > 1) {
+                for (let i = 2; i <= paramCount; i++) {
+                    addCityInput();
+                }
+            }
+        };
+    </script>
+    
+</html>
